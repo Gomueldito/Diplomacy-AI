@@ -1,0 +1,24 @@
+<Prefab>
+  <Window>
+    <!-- Only the buttons take clicks, so the rest of the map keeps working -->
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+
+        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="160" SuggestedHeight="45" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="15" MarginRight="20" Brush="ButtonBrush1" UpdateChildrenStates="true" Command.Click="ExecuteNews" IsVisible="@IsVisible">
+          <Children>
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="18" Text="@NewsText" />
+          </Children>
+        </ButtonWidget>
+
+        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="160" SuggestedHeight="45" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="15" MarginRight="190" Brush="ButtonBrush1" UpdateChildrenStates="true" Command.Click="ExecuteQuests" IsVisible="false">
+          <Children>
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="18" Text="@QuestsText" />
+          </Children>
+        </ButtonWidget>
+
+        <!-- The memories book button lives in the map bar (Patches/MapBarPatch.cs) -->
+
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

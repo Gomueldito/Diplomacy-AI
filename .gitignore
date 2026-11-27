@@ -1,0 +1,23 @@
+# Build output
+obj/
+bin/
+*.pdb
+*.bak
+*.zip
+*.7z
+*.rar
+
+# Never commit keys, saves or logs
+config.json
+**/save_data/
+**/logs/
+**/userdata/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Rhubarb Lip Sync 1.14.0 (MIT, github.com/DanielSWolf/rhubarb-lip-sync): too big for git, copied to the module by the build
+libs/rhubarb/

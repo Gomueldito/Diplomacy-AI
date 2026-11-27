@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diplomacy AI — Editor</title>
+<style>
+  :root { --bg:#16120d; --panel:#211a12; --panel2:#2a2117; --line:#4a3a24; --gold:#d9b25f; --text:#efe4cf; --muted:#a8977a; --red:#d77; --green:#8c8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 Georgia, "Times New Roman", serif; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 22px; border-bottom:1px solid var(--line); background:#120e09; position:sticky; top:0; z-index:5; }
+  header h1 { margin:0; font-size:22px; letter-spacing:4px; color:var(--gold); font-weight:normal; text-transform:uppercase; }
+  header .camp { color:var(--muted); font-size:13px; border:1px solid var(--line); padding:2px 8px; }
+  nav { display:flex; gap:6px; margin-left:auto; }
+  nav button { background:none; border:none; color:var(--muted); font:inherit; font-size:16px; padding:6px 14px; cursor:pointer; border-bottom:2px solid transparent; }
+  nav button.on { color:var(--gold); border-bottom-color:var(--gold); }
+  #closePanel { display:none; background:none; border:1px solid var(--line); color:var(--muted); font:inherit; font-size:18px; line-height:1; width:34px; height:34px; cursor:pointer; margin-left:10px; }
+  #closePanel:hover { color:var(--gold); border-color:var(--gold); }
+  main { padding:18px 22px; }
+  .tab { display:none; } .tab.on { display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); padding:14px 16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 6px; font-size:15px; letter-spacing:2px; color:var(--gold); text-transform:uppercase; font-weight:normal; }
+  .hint { color:var(--muted); font-size:13px; margin:0 0 10px; }
+  textarea, input, select { width:100%; background:#120e09; color:var(--text); border:1px solid var(--line); padding:8px 10px; font:14px/1.4 Consolas, monospace; }
+  textarea { min-height:120px; resize:vertical; }
+  label { display:block; margin:10px 0 4px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+  button.btn { background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:7px 14px; cursor:pointer; font:inherit; }
+  button.btn:hover { border-color:var(--gold); }
+  button.main { background:#6b4e1d; border-color:var(--gold); }
+  button.danger { border-color:#7a3a3a; color:var(--red); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .npcs { display:grid; grid-template-columns:300px 1fr; gap:16px; }
+  .list { max-height:75vh; overflow:auto; border:1px solid var(--line); background:var(--panel); }
+  .list div { padding:8px 12px; border-bottom:1px solid #2e2418; cursor:pointer; }
+  .list div:hover, .list div.on { background:var(--panel2); color:var(--gold); }
+  .list small { color:var(--muted); display:block; }
+  .turns { max-height:260px; overflow:auto; background:#120e09; border:1px solid var(--line); padding:8px 10px; font-size:14px; }
+  .turns p { margin:0 0 6px; } .turns b { color:var(--gold); }
+  .checks { display:flex; flex-wrap:wrap; gap:8px 18px; }
+  .checks label { display:flex; gap:6px; align-items:center; text-transform:none; letter-spacing:0; color:var(--text); margin:0; }
+  .checks input { width:auto; }
+  .news div { padding:8px 0; border-bottom:1px solid #2e2418; display:flex; gap:10px; }
+  .news span.t { color:var(--gold); min-width:110px; } .news .txt { flex:1; }
+  .help { border-left:3px solid var(--gold); background:var(--panel2); padding:8px 14px; margin:0 0 16px; color:var(--muted); font-size:13px; }
+  .err { color:var(--red); font-size:12px; margin:3px 0 0; }
+  .bad { border-color:#a44 !important; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:1px solid var(--line); background:#120e09; color:var(--muted); padding:2px 9px; font-size:13px; cursor:pointer; user-select:none; }
+  .chip.on { color:var(--gold); border-color:var(--gold); }
+  .entry { border:1px solid var(--line); background:#1b150e; padding:8px 12px; margin-bottom:8px; }
+  .entry summary { cursor:pointer; }
+  .entry summary small { color:var(--muted); margin-left:8px; }
+  .tag { font-size:12px; border:1px solid var(--line); padding:1px 7px; color:var(--muted); margin-left:8px; text-transform:none; letter-spacing:0; }
+  .tag.own { color:var(--gold); border-color:var(--gold); }
+  .star { float:right; color:var(--line); padding:0 2px 0 8px; font-size:17px; line-height:1; }
+  .star.on, .star:hover { color:var(--gold); }
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0; }
+  .bk { width:100%; border-collapse:collapse; font-size:13px; }
+  .bk th { text-align:left; border-bottom:1px solid var(--line); padding:4px 6px; color:var(--muted); font-weight:normal; }
+  .bk td { padding:4px 6px; border-bottom:1px solid #2e2418; vertical-align:middle; }
+  #toast { position:fixed; right:20px; bottom:20px; background:#2a2117; border:1px solid var(--gold); padding:10px 16px; display:none; z-index:9; }
+  @media (max-width:900px) { .grid2, .npcs { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Diplomacy AI</h1><span class="camp" id="camp">…</span>
+  <nav>
+    <button data-t="world" class="on">Mundo</button>
+    <button data-t="npc">NPC</button>
+    <button data-t="events">Eventos</button>
+    <button data-t="files">Datos y plantillas</button>
+    <button data-t="items">Objetos</button>
+    <button data-t="service">Servicio</button>
+  </nav>
+  <button id="closePanel" title="Esc">&#10005;</button>
+</header>
+<main>
+  <section class="tab on" id="t-world">
+    <p class="help">Aquí se edita lo que los personajes saben del mundo y de ti en esta partida: quién eres, la descripción del mundo, los hechos, los secretos, los moldes de carácter y la fe y las costumbres de cada pueblo. Lo que guardes vale desde la siguiente frase. Los hechos y secretos nuevos se reparten la próxima vez que hables con cada personaje.</p>
+    <div class="card">
+      <h2>Archivos de esta partida</h2>
+      <p class="hint">Cada partida puede tener su propia copia de los archivos del mundo. Mientras no la tenga, usa los del módulo, que valen para todas las partidas. Al guardar en esta pestaña se crea la copia de esta partida; los del módulo no se tocan.</p>
+      <div class="row"><button class="btn" data-click="copyDefaults">Copiar los valores del módulo a esta partida</button></div>
+    </div>
+    <div class="card">
+      <h2>Tu personaje</h2>
+      <p class="hint">Lo que se sabe y se dice de tu personaje, y quién es su familia. Lo reciben los personajes que saben quién eres; un desconocido solo ve tu aspecto. Mejor en inglés. Se guarda con esta partida.</p>
+      <label>Quién eres para los demás</label>
+      <textarea id="p_desc" maxlength="3000"></textarea>
+      <label>Tu familia</label>
+      <textarea id="p_family" maxlength="3000"></textarea>
+      <div class="row"><button class="btn main" data-click="savePlayer">Guardar</button></div>
+    </div>
+    <div class="card">
+      <h2>Descripción del mundo <span class="tag" data-own="world.txt"></span></h2>
+      <p class="hint">Va al principio de cada conversación, y también se envía a quien escribe los sucesos del mundo y a los reyes cuando hacen una declaración. Escríbelo en inglés (las respuestas salen en tu idioma). Se aplica en la siguiente frase.</p>
+      <textarea id="world" style="min-height:260px"></textarea>
+      <div class="row"><button class="btn main" data-click="saveWorld">Guardar</button><button class="btn" data-click="aiOpen" data-args="desc" data-pass="el">Pedir a la IA</button><button class="btn" data-reset="world.txt" data-click="resetWD" data-args="world.txt">Volver a los del módulo</button></div>
+    </div>
+    <div class="card">
+      <h2>Personalidades de los gobernantes</h2>
+      <p class="hint">Los reyes usan su personalidad escrita por la IA en sus declaraciones. Al empezar la partida no la tienen hasta que hablas con ellos o la generas aquí.</p>
+      <div id="rulersMissing" class="hint"></div>
+      <div class="row"><button class="btn" id="rulersBtn" data-click="rulersGenerate">Generar la personalidad de todos los gobernantes</button> <span id="rulersProgress" class="hint"></span></div>
+    </div>
+    <div class="card">
+      <h2>Hechos públicos <span class="tag" data-own="info.json"></span></h2>
+      <p class="hint">Cosas que se saben en el mundo. Cada personaje que encaja tira una vez la probabilidad; si le sale, lo sabe para siempre.</p>
+      <div id="k_info"></div>
+      <div class="row"><button class="btn" data-click="addK" data-args="info">Añadir hecho</button><button class="btn" data-click="aiOpen" data-args="info" data-pass="el">Pedir a la IA</button><button class="btn main" data-click="saveK" data-args="info">Guardar</button><button class="btn" data-reset="info.json" data-click="resetWD" data-args="info.json">Volver a los del módulo</button></div>
+    </div>
+    <div class="card">
+      <h2>Secretos <span class="tag" data-own="secrets.json"></span></h2>
+      <p class="hint">Como los hechos, pero quien lo sabe solo lo cuenta si se fía de ti lo bastante.</p>
+      <div id="k_secrets"></div>
+      <div class="row"><button class="btn" data-click="addK" data-args="secrets">Añadir secreto</button><button class="btn" data-click="aiOpen" data-args="secrets" data-pass="el">Pedir a la IA</button><button class="btn main" data-click="saveK" data-args="secrets">Guardar</button><button class="btn" data-reset="secrets.json" data-click="resetWD" data-args="secrets.json">Volver a los del módulo</button></div>
+    </div>
+    <div class="card">
+      <h2>Moldes de carácter <span class="tag" data-own="archetypes.json"></span></h2>
+      <p class="hint">Cada personaje nace de uno de estos moldes según lo que es. Cambiar un molde no cambia a quien ya lo tiene asignado.</p>
+      <div id="a_list"></div>
+      <div class="row"><button class="btn" data-click="addArch">Añadir molde</button><button class="btn main" data-click="saveArch">Guardar</button><button class="btn" data-reset="archetypes.json" data-click="resetWD" data-args="archetypes.json">Volver a los del módulo</button></div>
+    </div>
+    <div class="card">
+      <h2>Hábitos de habla <span class="tag" data-own="voices.json"></span></h2>
+      <p class="hint">Cada personaje recibe uno de estos hábitos la primera vez que habla, según su edad, y la IA construye su forma de hablar alrededor. Cambiar la lista no cambia a quien ya tiene uno, salvo si borras el suyo: entonces recibe otro al azar.</p>
+      <div id="v_list"></div>
+      <div class="row"><button class="btn" data-click="addVoice">Añadir hábito</button><button class="btn main" data-click="saveVoices">Guardar</button><button class="btn" data-reset="voices.json" data-click="resetWD" data-args="voices.json">Volver a los del módulo</button></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Fe de cada pueblo <span class="tag" data-own="religion.json"></span></h2>
+        <p class="hint">Un texto por cultura. El de «default» vale para las culturas que no tengan el suyo.</p>
+        <div id="m_religion"></div>
+        <div class="row"><select id="m_religion_add" style="width:auto" data-change="addMap" data-args="religion" data-pass="el"></select><button class="btn main" data-click="saveMap" data-args="religion">Guardar</button><button class="btn" data-click="aiOpen" data-args="religions" data-pass="el">Pedir a la IA</button><button class="btn" data-reset="religion.json" data-click="resetWD" data-args="religion.json">Volver a los del módulo</button></div>
+      </div>
+      <div class="card">
+        <h2>Costumbres de cada pueblo <span class="tag" data-own="cultural_traditions.json"></span></h2>
+        <p class="hint">Un texto por cultura. El de «default» vale para las culturas que no tengan el suyo.</p>
+        <div id="m_traditions"></div>
+        <div class="row"><select id="m_traditions_add" style="width:auto" data-change="addMap" data-args="traditions" data-pass="el"></select><button class="btn main" data-click="saveMap" data-args="traditions">Guardar</button><button class="btn" data-click="aiOpen" data-args="traditions" data-pass="el">Pedir a la IA</button><button class="btn" data-reset="cultural_traditions.json" data-click="resetWD" data-args="cultural_traditions.json">Volver a los del módulo</button></div>
+      </div>
+    </div>
+      <div class="card">
+      <h2>Secretos nacidos de la historia</h2>
+      <p class="hint">Los inventa la IA a partir de la gente real de cada reino y de los sucesos. Aparecen poco a poco (un reino por día de juego). Aquí ves de quién trata cada uno y quién lo sabe; puedes borrar los que no te gusten.</p>
+      <div class="list" id="storySecrets" style="max-height:420px"></div>
+    </div>
+      <div class="card">
+      <h2>Anales de la campaña</h2>
+      <p class="hint">Los sucesos grandes que la gente recuerda durante años: muertes de reyes, bodas reales, reinos que caen, grandes batallas, ciudades tomadas. La IA escribe cada uno con quién puede saberlo y con qué probabilidad (menos cuanto más antiguo). El texto va en inglés porque es lo que leen los personajes. Puedes corregirlo, cambiar la probabilidad o borrarlo.</p>
+      <div class="list" id="annals" style="max-height:520px"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-npc">
+    <p class="help">Aquí se edita la ficha y la memoria de cada personaje con el que has tratado. Lo que guardes vale desde la siguiente frase; guarda la partida en el juego para que quede también dentro del guardado. La estrella marca favoritos, que salen los primeros.</p>
+    <div class="npcs">
+      <div>
+        <input id="npcSearch" placeholder="Buscar en tus NPC…" data-input="renderNpcs">
+        <div class="filters">
+          <select id="nf_kingdom" data-change="renderNpcs"></select>
+          <select id="nf_clan" data-change="renderNpcs"></select>
+          <select id="nf_life" data-change="renderNpcs"><option value="">Vivos y muertos</option><option value="1">Solo vivos</option><option value="0">Solo muertos</option></select>
+          <select id="nf_talk" data-change="renderNpcs"><option value="">Con o sin charlas</option><option value="1">Con charlas</option><option value="0">Sin charlas</option></select>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="nf_fav" data-change="renderNpcs"> Favoritos</label>
+          <label><input type="checkbox" id="nf_rom" data-change="renderNpcs"> Con romance</label>
+          <label><input type="checkbox" id="nf_pri" data-change="renderNpcs"> Prisioneros</label>
+        </div>
+        <p class="hint" id="npcCount" style="margin:6px 0"></p>
+        <div class="list" id="npcList"></div>
+        <div class="card" style="margin-top:12px">
+          <h2>Añadir personaje</h2>
+          <input id="heroSearch" placeholder="Buscar cualquier héroe…" data-input="searchHeroes">
+          <div class="list" id="heroResults" style="max-height:200px"></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h2>Crear compañero</h2>
+          <p class="hint">Un personaje nuevo que entra en tu clan y tu partida (si te queda sitio de compañero). Luego puedes generarle la personalidad con IA desde su ficha.</p>
+          <input id="c_name" placeholder="Nombre">
+          <div class="grid2">
+            <div><label>Sexo</label><select id="c_female"><option value="0">Hombre</option><option value="1">Mujer</option></select></div>
+            <div><label>Edad</label><input id="c_age" type="number" min="18" max="70" value="25"></div>
+          </div>
+          <label>Cultura</label><select id="c_culture"></select>
+          <label>Pasado (opcional)</label><textarea id="c_backstory"></textarea>
+          <label>Personalidad (opcional)</label><textarea id="c_personality"></textarea>
+          <label>Descripción para la IA (opcional: la IA escribe su ficha a partir de esto)</label><textarea id="c_description"></textarea>
+          <label>Relación contigo al empezar (de −100 a 100)</label><input id="c_relation" type="number" min="-100" max="100" value="0">
+          <label>Rasgos (de −2 a 2)</label>
+          <div class="grid2"><div><label>Honor</label><select data-trait="honor" class="c_trait"><option value="-2">-2</option><option value="-1">-1</option><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></div><div><label>Piedad</label><select data-trait="mercy" class="c_trait"><option value="-2">-2</option><option value="-1">-1</option><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></div><div><label>Valor</label><select data-trait="valor" class="c_trait"><option value="-2">-2</option><option value="-1">-1</option><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></div><div><label>Generosidad</label><select data-trait="generosity" class="c_trait"><option value="-2">-2</option><option value="-1">-1</option><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></div><div><label>Cálculo</label><select data-trait="calculating" class="c_trait"><option value="-2">-2</option><option value="-1">-1</option><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></div></div>
+          <label>Habilidades (una por línea: «Charm 80», «Leadership 60»…)</label><textarea id="c_skills"></textarea>
+          <label>Lo que sabe de ti (opcional)</label><textarea id="c_known"></textarea>
+          <label>Historia que compartís (opcional)</label><textarea id="c_history"></textarea>
+          <div class="row"><button class="btn main" data-click="createCompanion">Crear</button></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h2>Crear familia</h2>
+          <p class="hint">Uno o varios parientes a la vez, con el parentesco de verdad en el juego. Enlázalos contigo, entre ellos o con personajes que ya existen: así salen abuelos, tíos, primos, políticos o padrastros. Las edades y los sexos se comprueban.</p>
+          <div id="famRows"></div>
+          <div class="row"><button class="btn" data-click="famAdd">Añadir familiar</button><button class="btn main" data-click="createFamily">Crear familia</button></div>
+        </div>
+      </div>
+      <div class="card" id="npcForm" style="display:none">
+        <h2 id="npcTitle"></h2>
+        <p class="hint" id="npcInfo"></p>
+        <label>Instrucciones tuyas (una por línea; mandan sobre todo lo demás)</label>
+        <textarea id="f_custom" style="min-height:90px"></textarea>
+        <div class="grid2">
+          <div><label>Personalidad</label><textarea id="f_personality"></textarea></div>
+          <div><label>Pasado</label><textarea id="f_backstory"></textarea></div>
+          <div><label>Forma de hablar</label><textarea id="f_speech_style"></textarea></div>
+          <div><label>Lo que busca</label><textarea id="f_goals"></textarea></div>
+          <div><label>Secreto</label><textarea id="f_secret"></textarea></div>
+          <div><label>Nombre propio (solo gente sin nombre)</label><input id="f_given_name"></div>
+          <div><label>Qué le mueve y qué teme</label><textarea id="f_drives"></textarea></div>
+          <div><label>Qué respeta y qué desprecia</label><textarea id="f_values"></textarea></div>
+          <div><label>Cómo trata a superiores, iguales, inferiores y extraños</label><textarea id="f_social_behavior"></textarea></div>
+          <div><label>Humor, cuánto miente, cómo decide, cuánto se fía</label><textarea id="f_cognitive_style"></textarea></div>
+          <div><label>Religión</label><textarea id="f_religion"></textarea></div>
+          <div><label>Qué se dice de él o ella</label><textarea id="f_reputation"></textarea></div>
+        </div>
+        <div class="card" style="margin:10px 0">
+          <h2>Personalidad con IA</h2>
+          <p class="hint">Escribe toda la ficha de arriba a partir de quién es en la partida (familia, clan, rasgos, molde de carácter), sin tener que hablar con el personaje en el juego. Pisa lo que haya. Es una petición a la IA.</p>
+          <input id="f_hint" placeholder="Opcional: algo que quieras que tenga (p. ej. «es cobarde pero lo disimula con bravatas»)">
+          <div class="row"><button class="btn" id="genBtn" data-click="generateNpc">Generar personalidad</button><button class="btn" data-click="editFace">Editar cara en el juego</button></div>
+        </div>
+        <div class="grid2">
+          <div><label>Molde de carácter</label><select id="f_archetype"></select><p class="hint" id="f_archetype_text"></p></div>
+          <div><label>Hábito de habla</label><select id="f_habit"></select></div>
+          <div><label>Tensión del momento (0 a 100)</label><input id="f_tension" type="number" min="0" max="100"></div>
+          <div><label>Moral (principled / pragmatic / ruthless…)</label><input id="f_morality"></div>
+          <div><label>Palabrotas (never / sometimes / often…)</label><input id="f_profanity"></div>
+          <div><label>Piedad (devout / lukewarm / cynical…)</label><input id="f_piety"></div>
+          <div><label>Memoria guardada</label><p class="hint" id="f_counts"></p></div>
+        </div>
+        <label>Resumen de lo vivido contigo</label>
+        <textarea id="f_summary"></textarea>
+        <label>Recuerdos (uno por línea)</label>
+        <textarea id="f_notes"></textarea>
+        <div class="grid2">
+          <div><label>Te conoce como (vacío = no sabe tu nombre)</label><input id="f_player_name"></div>
+          <div><label>Ánimo</label><input id="f_mood"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Confianza (-100 a 100)</label><input id="f_trust" type="number" min="-100" max="100"></div>
+          <div><label>Romance (0 a 100)</label><input id="f_romance" type="number" min="0" max="100"></div>
+        </div>
+        <label>Últimas frases</label>
+        <div class="turns" id="turns"></div>
+        <div class="row">
+          <button class="btn main" data-click="saveNpc">Guardar</button>
+          <button class="btn" data-click="clearHistory">Borrar historial</button>
+          <button class="btn danger" data-click="deleteNpc">Borrar toda su memoria</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-events">
+    <p class="help">Aquí se publican noticias a mano y se borran las que hay. Una noticia publicada llega a los personajes al momento, según su importancia.</p>
+    <div class="card">
+      <h2>Crear evento</h2>
+      <p class="hint">Se publica al momento como noticia: los NPC se enteran según la importancia (1 = el lugar, 2 = la corte, 3 = todo el reino, 4 = todo el mundo). Los implicados y su clan lo saben siempre.</p>
+      <div class="grid2">
+        <div><label>Tipo</label>
+          <select id="e_type"><option value="custom">Evento</option><option value="political">Político</option><option value="war">Militar</option><option value="economic">Económico</option><option value="social">Social</option><option value="rumor">Rumor</option><option value="mysterious">Misterioso</option></select></div>
+        <div><label>Importancia (1-4)</label><select id="e_imp"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      </div>
+      <label>Descripción (lo que leerán los NPC; mejor en inglés, pero vale cualquier idioma)</label>
+      <textarea id="e_text"></textarea>
+      <label>Reinos implicados</label>
+      <div class="checks" id="e_kingdoms"></div>
+      <label>Personajes implicados</label>
+      <input id="e_heroSearch" placeholder="Buscar héroe para añadir…" data-input="searchEventHeroes">
+      <div class="list" id="e_heroResults" style="max-height:160px"></div>
+      <p class="hint" id="e_heroes"></p>
+      <div class="checks" style="margin-top:8px"><label><input type="checkbox" id="e_player"> Estoy implicado</label></div>
+      <div class="row"><button class="btn main" data-click="publishEvent">Publicar</button></div>
+    </div>
+    <div class="card">
+      <h2>Noticias y eventos actuales</h2>
+      <div class="news" id="newsList"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-files">
+    <p class="help">Aquí están los archivos de datos del módulo, que valen para todas las partidas, y las plantillas de lo que se le dice a la IA, que son solo de esta partida. Todo se aplica al guardar.</p>
+    <div class="npcs">
+      <div>
+        <input id="fileSearch" placeholder="Buscar archivo…" data-input="renderFiles">
+        <div class="list" id="fileList" style="max-height:70vh"></div>
+      </div>
+      <div class="card" id="fileForm" style="display:none">
+        <h2 id="fileTitle"></h2>
+        <p class="hint" id="fileHint"></p>
+        <textarea id="fileText" style="min-height:55vh;font-family:Consolas,monospace;font-size:13px" spellcheck="false"></textarea>
+        <div class="row">
+          <button class="btn main" data-click="saveFile">Guardar</button>
+          <button class="btn danger" id="fileReset" data-click="resetFile">Volver al texto de fábrica</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-items">
+    <p class="help">Aquí se crean y se quitan los objetos de rol que llevas. Cuentan desde la siguiente conversación.</p>
+    <div class="card">
+      <h2>Objetos de rol que llevas</h2>
+      <p class="hint">Cartas, sellos, contratos, prendas… No son objetos del juego: existen para la historia. Los personajes saben que los llevas si se los enseñas o entregas en una charla.</p>
+      <div class="list" id="itemList" style="max-height:260px"></div>
+    </div>
+    <div class="card">
+      <h2>Crear objeto</h2>
+      <label>Nombre</label><input id="i_name" placeholder="Carta sellada de Lucon">
+      <label>Qué es y qué dice</label><textarea id="i_desc" placeholder="Una carta con el sello imperial en la que…"></textarea>
+      <label>De quién viene (opcional)</label><input id="i_from">
+      <div class="row"><button class="btn main" data-click="addItem">Crear</button></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-service">
+    <p class="help">Aquí se ve el gasto de IA y se manejan las copias de la memoria de esta partida. Restaurar o importar sustituye la memoria al momento, y antes se guarda siempre una copia de lo que había.</p>
+    <div class="card">
+      <h2>Gasto de IA (esta sesión)</h2>
+      <p class="hint">Peticiones, tokens y coste estimado por proveedor y tarea. El coste solo sale si has puesto el precio del proveedor en MCM › 0. Claves de IA.</p>
+      <div class="row"><button class="btn" data-click="loadUsage">Actualizar</button> <span id="usageToday" class="hint"></span></div>
+      <div id="usageProviders" class="hint" style="margin:8px 0"></div>
+      <table id="usageTable" style="width:100%;border-collapse:collapse;font-size:13px"></table>
+    </div>
+    <div class="card">
+      <h2>Carpetas</h2>
+      <p class="hint">Se abren en el Explorador de Windows del equipo donde corre el juego.</p>
+      <div class="row">
+        <button class="btn" data-click="openDir" data-args="save">Archivos de esta partida</button>
+        <button class="btn" data-click="openDir" data-args="world">Datos del mundo</button>
+        <button class="btn" data-click="openDir" data-args="logs">Registros (logs)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Copia de seguridad</h2>
+      <p class="hint">Toda la memoria de Diplomacy AI de esta partida (NPC, noticias, cartas). Se guarda también dentro de la partida al guardar en el juego.</p>
+      <div class="row">
+        <button class="btn main" data-click="exportData">Descargar copia (.json)</button>
+        <input type="file" id="importFile" accept=".json" style="width:auto">
+        <button class="btn danger" data-click="importData">Restaurar desde archivo</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Copias guardadas</h2>
+      <p class="hint">Las copias que el mod hace solo: antes de importar, borrar o restaurar desde el editor, al cargar un guardado anterior (rama archivada) y los archivos que retira (papelera). Al restaurar una, antes se guarda una copia de lo que hay ahora.</p>
+      <div class="row"><button class="btn" data-click="loadBackups">Actualizar</button></div>
+      <div style="max-height:420px;overflow:auto;margin-top:10px"><table class="bk" id="bkTable"></table></div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+// Session token. The game fills it in when serving the page; it goes with every /api/* call
+const DAI_TOKEN = '__DAI_TOKEN__';
+const authFetch = (path, opts = {}) => fetch(path, { ...opts, headers:{ ...(opts.headers || {}), 'X-DAI-Token':DAI_TOKEN } });
+let LANG = {};
+const T = s => LANG[s] || s;
+// In game the page runs in a frameless panel, so it has its own close button and Escape closes it
+// (while typing in a field, the first Escape only leaves the field).
+const HOST = window.chrome && window.chrome.webview;
+if (HOST) {
+  const closePanel = () => HOST.postMessage('close');
+  const cb = document.getElementById('closePanel');
+  cb.style.display = 'block';
+  cb.onclick = closePanel;
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { a.blur(); return; }
+    closePanel();
+  });
+}
+function trNode(n) {
+  if (!n) return;
+  if (n.nodeType === 3) {
+    const raw = n.nodeValue, key = raw.replace(/\s+/g, ' ').trim();
+    if (key && LANG[key]) n.nodeValue = raw.replace(raw.trim(), LANG[key]);
+    return;
+  }
+  if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName)) return;
+  for (const a of ['placeholder', 'title']) { const v = n.getAttribute && n.getAttribute(a); if (v && LANG[v.trim()]) n.setAttribute(a, LANG[v.trim()]); }
+  n.childNodes.forEach(trNode);
+}
+async function loadUsage() {
+  const u = await api('/api/usage');
+  const n = x => Number(x || 0).toLocaleString();
+  $('usageToday').textContent = T('Hoy:') + ' ' + Number(u.today || 0).toFixed(4) + ' $' + (u.cap > 0 ? ' / ' + u.cap.toFixed(2) + ' $' : '') + (u.queue > 0 ? '   ·   ' + T('En cola:') + ' ' + u.queue : '');
+  $('usageProviders').innerHTML = (u.providers || []).map(p => `${esc(p.name)} (${esc(p.model)}): ${esc(p.state)}${p.paid ? ' · ' + TH('de pago') : ''}`).join('<br>');
+  const rows = u.rows || [];
+  if (!rows.length) { $('usageTable').innerHTML = `<tr><td class="hint">${TH('Sin peticiones todavía.')}</td></tr>`; return; }
+  const th = s => `<th style="text-align:left;border-bottom:1px solid #6665;padding:3px 6px">${TH(s)}</th>`;
+  const td = s => `<td style="padding:3px 6px;border-bottom:1px solid #6662">${s}</td>`;
+  $('usageTable').innerHTML = '<tr>' + ['Proveedor', 'Tarea', 'Peticiones', 'Entrada', 'En caché', 'Salida', 'Coste ($)'].map(th).join('') + '</tr>' +
+    rows.map(r => '<tr>' + [esc(r.provider), esc(r.task), n(r.calls) + (r.failed ? ` (${n(r.failed)} ✗)` : ''), n(r['in']), n(r.cached) + (r['in'] > 0 ? ` (${Math.round(r.cached * 100 / r['in'])} %)` : ''), n(r.out), Number(r.usd || 0).toFixed(4)].map(td).join('') + '</tr>').join('');
+}
+document.querySelector('nav button[data-t="service"]').addEventListener('click', () => { loadUsage().catch(() => {}); loadBackups().catch(() => {}); });
+
+async function loadLang() {
+  try { const r = await (await authFetch('/api/lang')).json(); LANG = r.table || {}; document.documentElement.lang = r.code || 'en'; } catch { LANG = {}; }
+  trNode(document.body); document.title = T(document.title);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(trNode))).observe(document.body, { childList:true, subtree:true });
+}
+
+let state = null, npcId = null, eventHeroes = [], files = [], curFile = null, cultures = [], backups = [];
+const PKEYS = ['personality','backstory','speech_style','goals','secret','given_name','drives','values','social_behavior','cognitive_style','religion','reputation'];
+const $ = id => document.getElementById(id);
+const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// A translated text on its way into innerHTML
+const TH = s => esc(T(s));
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.style.borderColor = bad ? '#d77' : '#d9b25f'; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3500); }
+async function api(path, body) {
+  const r = await authFetch(path, body === undefined ? {} : { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error:T('Respuesta no válida') }));
+  if (!r.ok || j.error) { toast(j.error || (T('Error ') + r.status), true); throw new Error(j.error); }
+  return j;
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 't-' + b.dataset.t));
+});
+// Lists built from game data (names, ids, file names) carry their values in data-* attributes and are handled
+// here. Nothing that comes from the game is written into an inline handler: HTML escaping does not protect
+// JavaScript code, and this page holds the session token.
+function onPick(boxId, selector, fn) {
+  const box = $(boxId);
+  box.addEventListener('click', e => { const el = e.target.closest(selector); if (el && box.contains(el)) fn(el, e); });
+}
+onPick('fileList', 'div[data-name]', el => openFile(el.dataset.kind, el.dataset.name));
+onPick('itemList', 'button[data-item]', el => delItem(el.dataset.item));
+onPick('storySecrets', 'button[data-id]', el => delStorySecret(el.dataset.id));
+onPick('annals', 'button[data-act]', el => annalAct(el));
+onPick('npcList', 'div[data-id]', (el, e) => { if (e.target.closest('.star')) toggleFav(el.dataset.id); else openNpc(el.dataset.id); });
+onPick('heroResults', 'div[data-id]', el => { openNpc(el.dataset.id); setTimeout(refreshState, 300); });
+onPick('newsList', 'button[data-id]', el => delNews(el.dataset.id));
+onPick('e_heroResults', 'div[data-id]', el => addEventHero(el.dataset.id, el.dataset.name));
+
+async function load() {
+  if (!load.lang) { load.lang = true; await loadLang(); }
+  await loadCultures();
+  state = await api('/api/state');
+  $('camp').textContent = state.player + ' · ' + state.campaign;
+  loadWorld();
+  $('e_kingdoms').innerHTML = state.kingdoms.map(k => `<label><input type="checkbox" value="${esc(k.id)}"> ${esc(k.name)}</label>`).join('');
+  npcFilters(); renderNpcs(); renderNews();
+  files = await api('/api/files'); renderFiles(); loadItems(); loadStorySecrets(); loadAnnals(); loadRulers();
+  if ($('t-service').classList.contains('on')) loadBackups().catch(() => {});
+}
+// Fresh state for the NPC list only: the world forms keep whatever is being typed in them
+async function refreshState() { state = await api('/api/state'); npcFilters(); renderNpcs(); }
+
+// ---------------------------------------------------------------- world files of this campaign
+const WHO = ['all','lords','faction_leaders','clan_leaders','companions','wanderers','merchants','gang_leaders','town_notables','village_notables','townsfolk','villagers','guards'];
+const WHO_L = { all:'Todos', lords:'Nobles', faction_leaders:'Soberanos', clan_leaders:'Jefes de clan', companions:'Compañeros', wanderers:'Errantes', merchants:'Mercaderes', gang_leaders:'Jefes de banda', town_notables:'Notables de ciudad', village_notables:'Notables de aldea', townsfolk:'Gente de ciudad', villagers:'Aldeanos', guards:'Guardias' };
+const ROLES = ['ruler','lord','town_notable','village_notable','gang','wanderer','commoner','guard','merchant'];
+const ROLE_L = { ruler:'Soberanos', lord:'Nobles', town_notable:'Notables de ciudad', village_notable:'Notables de aldea', gang:'Jefes de banda', wanderer:'Errantes', commoner:'Gente corriente', guard:'Guardias', merchant:'Mercaderes' };
+const KFILE = { info:'info.json', secrets:'secrets.json' }, MFILE = { religion:'religion.json', traditions:'cultural_traditions.json' };
+const OPTS = { morality:['principled','pragmatic','ruthless'], profanity:['none','mild','heavy'], piety:['devout','observant','indifferent','skeptic'] };
+let WD = {}, K = { info:[], secrets:[] }, ARCH = [], MAPS = { religion:[], traditions:[] }, BROKEN = {}, heroNames = {}, found = [];
+const cut = s => { s = (s || '').replace(/\s+/g, ' ').trim(); return s.length > 90 ? s.slice(0, 90) + '…' : s; };
+const errP = m => m ? `<p class="err">${esc(m)}</p>` : '';
+const slug = s => (s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32);
+const brokenMsg = () => `<p class="err">${TH('Este archivo tiene un error de formato y no se puede mostrar aquí. Corrígelo a mano en la carpeta de la partida.')}</p>`;
+function readJson(name, wantArray) {
+  BROKEN[name] = false;
+  try { const v = JSON.parse(WD[name].text); if (wantArray ? Array.isArray(v) : (v && typeof v === 'object' && !Array.isArray(v))) return v; } catch {}
+  BROKEN[name] = true;
+  return wantArray ? [] : {};
+}
+function loadWorld() {
+  WD = state.files; heroNames = state.hero_names || {};
+  $('world').value = WD['world.txt'].text;
+  $('p_desc').value = state.player_description || ''; $('p_family').value = state.player_family || '';
+  for (const k in KFILE) K[k] = readJson(KFILE[k], true).map(e => ({ id:e.id || '', text:e.text || '', chance:e.chance ?? 50, access:e.access || 'medium', who:[...(e.who || [])], about:[...(e.about || [])] }));
+  ARCH = readJson('archetypes.json', true).map(a => ({ id:a.id || '', name:a.name || '', description:a.description || '', roles:[...(a.roles || [])], morality:a.morality || 'pragmatic', profanity:a.profanity || 'mild', piety:a.piety || 'observant' }));
+  VOICES = readJson('voices.json', true).map(v => ({ id:v.id || '', name:v.name || '', prompt:v.prompt || '', age:v.age || 'any', weight:v.weight ?? 1 }));
+  for (const k in MFILE) MAPS[k] = Object.entries(readJson(MFILE[k], false)).map(([key, text]) => ({ key, text:text || '' }));
+  renderOwn(); renderK('info'); renderK('secrets'); renderArch(); renderVoices(); renderMap('religion'); renderMap('traditions');
+}
+function renderOwn() {
+  document.querySelectorAll('[data-own]').forEach(el => { const own = !!(WD[el.dataset.own] || {}).own; el.textContent = own ? T('copia de esta partida') : T('valores del módulo'); el.classList.toggle('own', own); });
+  document.querySelectorAll('[data-reset]').forEach(el => { el.style.display = (WD[el.dataset.reset] || {}).own ? '' : 'none'; });
+}
+async function saveWD(name, text) { const r = await api('/api/worlddata/save', { name, text }); WD[name] = { text, own:true }; BROKEN[name] = false; renderOwn(); return r; }
+async function reloadWorld() { state = await api('/api/state'); loadWorld(); npcFilters(); renderNpcs(); }
+async function resetWD(name) {
+  if (!confirm(T('¿Dejar de usar la copia de esta partida y volver a los valores del módulo? La copia se guarda al lado como .bak.'))) return;
+  await api('/api/worlddata/reset', { name }); await reloadWorld(); toast(T('Ahora se usan los valores del módulo'));
+}
+async function copyDefaults() { const r = await api('/api/worlddata/copy', {}); await reloadWorld(); toast(T('Archivos copiados a esta partida: ') + r.copied); }
+async function saveWorld() { await saveWD('world.txt', $('world').value); toast(T('Mundo guardado')); }
+async function savePlayer() { await api('/api/player/save', { description:$('p_desc').value, family:$('p_family').value }); toast(T('Guardado')); }
+
+function whoLabel(w) {
+  if (w.startsWith('kingdom:')) { const k = state.kingdoms.find(x => x.id === w.slice(8)); return k ? k.name : w; }
+  if (w.startsWith('culture:')) { const c = cultures.find(x => x.id === w.slice(8)); return c ? c.name : w; }
+  return heroNames[w] || w;
+}
+function renderK(kind) {
+  const box = $('k_' + kind);
+  if (BROKEN[KFILE[kind]]) { box.innerHTML = brokenMsg(); return; }
+  const sec = kind === 'secrets', lvl = { low:'fácil de sonsacar', medium:'solo a quien se fía', high:'solo con mucha confianza' };
+  box.innerHTML = K[kind].map((e, i) => {
+    const er = e._err || {}, a = `${kind},${i}`;
+    return `<details class="entry"${e._open ? ' open' : ''} data-toggle="kSet" data-args="${a},_open" data-pass="open">
+      <summary>${esc(cut(e.text)) || TH('(nuevo)')}<small>${esc(e.id)}</small></summary>
+      <label>Texto</label><textarea class="${er.text ? 'bad' : ''}" data-input="kSet" data-args="${a},text" data-pass="value">${esc(e.text)}</textarea>${errP(er.text)}
+      <div class="grid2">
+        <div><label>Identificador</label><input class="${er.id ? 'bad' : ''}" value="${esc(e.id)}" placeholder="Se pone solo si lo dejas vacío" data-input="kSet" data-args="${a},id" data-pass="value">${errP(er.id)}</div>
+        <div><label>Probabilidad de saberlo (0 a 100)</label><input type="number" min="0" max="100" class="${er.chance ? 'bad' : ''}" value="${esc(e.chance)}" data-input="kSet" data-args="${a},chance" data-pass="value">${errP(er.chance)}</div>
+      </div>
+      ${sec ? `<label>Cuánto cuesta sonsacarlo</label><select data-change="kSet" data-args="${a},access" data-pass="value">${['low','medium','high'].map(v => `<option value="${v}"${e.access === v ? ' selected' : ''}>${TH(lvl[v])}</option>`).join('')}</select>` : ''}
+      <label>Quién puede saberlo (ninguno marcado = todos)</label>
+      <div class="chips">${WHO.map(w => `<span class="chip${e.who.includes(w) ? ' on' : ''}" data-click="kWho" data-args="${a},${w}">${TH(WHO_L[w])}</span>`).join('')}${e.who.map((w, j) => WHO.includes(w) ? '' : `<span class="chip on" title="Quitar" data-click="kDel" data-args="${a},who,${j}">${esc(whoLabel(w))} ✕</span>`).join('')}</div>
+      <div class="row">
+        <select style="width:auto" data-change="kWho" data-args="${a}" data-pass="value"><option value="">Añadir reino…</option>${state.kingdoms.map(k => `<option value="kingdom:${esc(k.id)}">${esc(k.name)}</option>`).join('')}</select>
+        <select style="width:auto" data-change="kWho" data-args="${a}" data-pass="value"><option value="">Añadir cultura…</option>${cultures.map(c => `<option value="culture:${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+      </div>
+      <label>De quién trata (esa persona lo sabe seguro)</label>
+      <div class="chips">${e.about.map((w, j) => `<span class="chip on" title="Quitar" data-click="kDel" data-args="${a},about,${j}">${esc(whoLabel(w))} ✕</span>`).join('')}</div>
+      <input style="margin-top:6px" placeholder="Buscar héroe para añadir…" data-input="kSearch" data-args="${a}" data-pass="value">
+      <div class="list" id="ks_${kind}_${i}" style="max-height:140px"></div>
+      <div class="row"><button class="btn danger" data-click="kRemove" data-args="${a}">Quitar</button></div>
+    </details>`;
+  }).join('') || `<p class="hint">${TH('No hay ninguno.')}</p>`;
+}
+function kSet(kind, i, field, value) { K[kind][i][field] = value; }
+function kWho(kind, i, w) { if (!w) return; const e = K[kind][i], at = e.who.indexOf(w); if (at >= 0) e.who.splice(at, 1); else e.who.push(w); e._open = true; renderK(kind); }
+function kDel(kind, i, field, j) { K[kind][i][field].splice(j, 1); K[kind][i]._open = true; renderK(kind); }
+function kRemove(kind, i) { K[kind].splice(i, 1); renderK(kind); }
+function addK(kind) { if (BROKEN[KFILE[kind]]) return; K[kind].push({ id:'', text:'', chance:50, access:'medium', who:[], about:[], _open:true }); renderK(kind); }
+let kTimer;
+function kSearch(kind, i, q) { clearTimeout(kTimer); kTimer = setTimeout(async () => {
+  const box = $(`ks_${kind}_${i}`); if (!box) return;
+  q = q.trim(); if (q.length < 2) { box.innerHTML = ''; return; }
+  found = await api('/api/heroes?q=' + encodeURIComponent(q));
+  box.innerHTML = found.map((h, n) => `<div data-click="kAbout" data-args="${kind},${i},${n}">${esc(h.name)}<small>${esc(h.clan)}</small></div>`).join('');
+}, 250); }
+function kAbout(kind, i, n) { const h = found[n], e = K[kind][i]; if (!h) return; heroNames[h.id] = h.name; if (!e.about.includes(h.id)) e.about.push(h.id); e._open = true; renderK(kind); }
+async function saveK(kind) {
+  const list = K[kind]; if (BROKEN[KFILE[kind]]) return;
+  const seen = new Set(); let bad = false;
+  for (const e of list) {
+    e._err = {}; e.text = e.text.trim(); e.id = e.id.trim();
+    if (!e.text) e._err.text = T('Escribe el texto.');
+    if (!e.id && e.text) { const b = slug(e.text) || kind; let id = b, n = 2; while (list.some(o => o !== e && o.id.trim().toLowerCase() === id)) id = b + '_' + n++; e.id = id; }
+    const key = e.id.toLowerCase();
+    if (e.id.startsWith('-')) e._err.id = T('El identificador no puede empezar por un guion.');
+    else if (e.id && seen.has(key)) e._err.id = T('Este identificador está repetido.');
+    seen.add(key);
+    const c = Number(e.chance);
+    if (String(e.chance).trim() === '' || !Number.isInteger(c) || c < 0 || c > 100) e._err.chance = T('Pon un número entero entre 0 y 100.');
+    if (Object.keys(e._err).length) { bad = true; e._open = true; }
+  }
+  renderK(kind);
+  if (bad) { toast(T('Revisa los campos marcados en rojo.'), true); return; }
+  const out = list.map(e => { const o = { id:e.id, text:e.text, chance:Number(e.chance), who:e.who }; if (kind === 'secrets') o.access = e.access; if (e.about.length) o.about = e.about; return o; });
+  const r = await saveWD(KFILE[kind], JSON.stringify(out, null, 2)); toast(T('Guardado') + ' (' + r.count + ')');
+}
+
+function renderArch() {
+  const box = $('a_list');
+  if (BROKEN['archetypes.json']) { box.innerHTML = brokenMsg(); return; }
+  const sel = (i, f, v) => `<select data-change="aSet" data-args="${i},${f}" data-pass="value">${OPTS[f].map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+  box.innerHTML = ARCH.map((a, i) => {
+    const er = a._err || {};
+    return `<details class="entry"${a._open ? ' open' : ''} data-toggle="aSet" data-args="${i},_open" data-pass="open">
+      <summary>${esc(a.name) || TH('(nuevo)')}<small>${esc(cut(a.description))}</small></summary>
+      <label>Nombre</label><input class="${er.name ? 'bad' : ''}" value="${esc(a.name)}" data-input="aSet" data-args="${i},name" data-pass="value">${errP(er.name)}
+      <label>Descripción</label><textarea class="${er.description ? 'bad' : ''}" data-input="aSet" data-args="${i},description" data-pass="value">${esc(a.description)}</textarea>${errP(er.description)}
+      <label>A quién se le puede asignar</label>
+      <div class="chips">${ROLES.map(r => `<span class="chip${a.roles.includes(r) ? ' on' : ''}" data-click="aRole" data-args="${i},${r}">${TH(ROLE_L[r])}</span>`).join('')}</div>${errP(er.roles)}
+      <div class="grid2">
+        <div><label>Moral</label>${sel(i, 'morality', a.morality)}</div>
+        <div><label>Palabrotas</label>${sel(i, 'profanity', a.profanity)}</div>
+        <div><label>Piedad</label>${sel(i, 'piety', a.piety)}</div>
+      </div>
+      <div class="row"><button class="btn danger" data-click="aRemove" data-args="${i}">Quitar</button></div>
+    </details>`;
+  }).join('') || `<p class="hint">${TH('No hay ninguno.')}</p>`;
+}
+function aSet(i, field, value) { ARCH[i][field] = value; }
+function aRole(i, r) { const a = ARCH[i], at = a.roles.indexOf(r); if (at >= 0) a.roles.splice(at, 1); else a.roles.push(r); a._open = true; renderArch(); }
+function aRemove(i) { ARCH.splice(i, 1); renderArch(); }
+function addArch() { if (BROKEN['archetypes.json']) return; ARCH.push({ id:'', name:'', description:'', roles:[], morality:'pragmatic', profanity:'mild', piety:'observant', _open:true }); renderArch(); }
+async function saveArch() {
+  if (BROKEN['archetypes.json']) return;
+  const seen = new Set(); let bad = false;
+  for (const a of ARCH) {
+    a._err = {}; a.name = a.name.trim(); a.description = a.description.trim();
+    const key = a.name.toLowerCase();
+    if (!a.name) a._err.name = T('Escribe el nombre.'); else if (seen.has(key)) a._err.name = T('Este nombre está repetido.');
+    seen.add(key);
+    if (!a.description) a._err.description = T('Escribe el texto.');
+    if (!a.roles.length) a._err.roles = T('Marca al menos uno.');
+    if (!OPTS.morality.includes(a.morality)) a.morality = 'pragmatic';
+    if (!OPTS.profanity.includes(a.profanity)) a.profanity = 'mild';
+    if (!OPTS.piety.includes(a.piety)) a.piety = 'observant';
+    if (Object.keys(a._err).length) { bad = true; a._open = true; }
+  }
+  renderArch();
+  if (bad) { toast(T('Revisa los campos marcados en rojo.'), true); return; }
+  const out = ARCH.map(a => ({ id:a.id || slug(a.name), name:a.name, description:a.description, roles:a.roles, morality:a.morality, profanity:a.profanity, piety:a.piety }));
+  const r = await saveWD('archetypes.json', JSON.stringify(out, null, 2)); toast(T('Guardado') + ' (' + r.count + ')');
+}
+
+// ---- speech habits (voices.json)
+let VOICES = [];
+const AGE_L = { any:'Cualquiera', adult:'Adultos', child:'Niños' };
+function renderVoices() {
+  const box = $('v_list');
+  if (BROKEN['voices.json']) { box.innerHTML = brokenMsg(); return; }
+  box.innerHTML = VOICES.map((v, i) => {
+    const er = v._err || {};
+    return `<details class="entry"${v._open ? ' open' : ''} data-toggle="vSet" data-args="${i},_open" data-pass="open">
+      <summary>${esc(v.name || v.id) || TH('(nuevo)')}<small>${esc(cut(v.prompt))}</small></summary>
+      <div class="grid2">
+        <div><label>Identificador (minúsculas, números y _)</label><input class="${er.id ? 'bad' : ''}" value="${esc(v.id)}" data-input="vSet" data-args="${i},id" data-pass="value">${errP(er.id)}</div>
+        <div><label>Nombre (solo para ti; la IA no lo ve)</label><input value="${esc(v.name)}" data-input="vSet" data-args="${i},name" data-pass="value"></div>
+      </div>
+      <label>Esta persona…</label><textarea class="${er.prompt ? 'bad' : ''}" data-input="vSet" data-args="${i},prompt" data-pass="value">${esc(v.prompt)}</textarea>${errP(er.prompt)}
+      <div class="grid2">
+        <div><label>Edad</label><select data-change="vSet" data-args="${i},age" data-pass="value">${['any','adult','child'].map(o => `<option value="${o}"${o === v.age ? ' selected' : ''}>${TH(AGE_L[o])}</option>`).join('')}</select></div>
+        <div><label>Peso (0,1 a 20)</label><input type="number" min="0.1" max="20" step="0.1" value="${esc(String(v.weight))}" data-input="vSet" data-args="${i},weight" data-pass="value"></div>
+      </div>
+      <p class="hint">Voice habit: ${esc(v.prompt || '…')} (often, but not in every line).</p>
+      <div class="row"><button class="btn danger" data-click="vRemove" data-args="${i}">Quitar</button></div>
+    </details>`;
+  }).join('') || `<p class="hint">${TH('No hay ninguno.')}</p>`;
+}
+function vSet(i, field, value) { VOICES[i][field] = value; }
+function vRemove(i) { VOICES.splice(i, 1); renderVoices(); }
+function addVoice() { if (BROKEN['voices.json']) return; VOICES.push({ id:'', name:'', prompt:'', age:'any', weight:1, _open:true }); renderVoices(); }
+async function saveVoices() {
+  if (BROKEN['voices.json']) return;
+  const seen = new Set(); let bad = false;
+  for (const v of VOICES) {
+    v._err = {}; v.id = (v.id || '').trim().toLowerCase(); v.name = (v.name || '').trim(); v.prompt = (v.prompt || '').trim();
+    if (!/^[a-z0-9_]{2,48}$/.test(v.id)) v._err.id = T('Usa solo minúsculas, números y _ (de 2 a 48).');
+    else if (seen.has(v.id)) v._err.id = T('Este identificador está repetido.');
+    seen.add(v.id);
+    if (!v.prompt) v._err.prompt = T('Escribe lo que hace al hablar.');
+    let w = parseFloat(String(v.weight).replace(',', '.')); if (!isFinite(w)) w = 1; v.weight = Math.max(0.1, Math.min(20, w));
+    if (!['any','adult','child'].includes(v.age)) v.age = 'any';
+    if (Object.keys(v._err).length) { bad = true; v._open = true; }
+  }
+  renderVoices();
+  if (bad) { toast(T('Revisa los campos marcados en rojo.'), true); return; }
+  const out = VOICES.map(v => ({ id:v.id, name:v.name || v.id, prompt:v.prompt, age:v.age, weight:v.weight }));
+  const r = await saveWD('voices.json', JSON.stringify(out, null, 2)); toast(T('Guardado') + ' (' + r.count + ')');
+}
+
+function renderMap(kind) {
+  const box = $('m_' + kind), add = $('m_' + kind + '_add'), rows = MAPS[kind];
+  if (BROKEN[MFILE[kind]]) { box.innerHTML = brokenMsg(); add.style.display = 'none'; return; }
+  add.style.display = '';
+  const name = key => { const c = cultures.find(x => x.id === key); return c ? c.name : key; };
+  box.innerHTML = rows.map((r, i) => `<div class="entry">
+      <label style="margin-top:0">${esc(name(r.key))}${name(r.key) === r.key ? '' : ` <small>(${esc(r.key)})</small>`}</label>
+      <textarea class="${r._err ? 'bad' : ''}" data-input="mSet" data-args="${kind},${i}" data-pass="value">${esc(r.text)}</textarea>${errP(r._err)}
+      <div class="row"><button class="btn danger" data-click="mRemove" data-args="${kind},${i}">Quitar</button></div>
+    </div>`).join('') || `<p class="hint">${TH('No hay ninguno.')}</p>`;
+  const have = new Set(rows.map(r => r.key));
+  add.innerHTML = `<option value="">${TH('Añadir cultura…')}</option>` + [...cultures, { id:'default', name:'default' }].filter(c => !have.has(c.id)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+}
+function mSet(kind, i, value) { MAPS[kind][i].text = value; }
+function mRemove(kind, i) { MAPS[kind].splice(i, 1); renderMap(kind); }
+function addMap(kind, sel) { if (!sel.value) return; MAPS[kind].push({ key:sel.value, text:'' }); renderMap(kind); }
+async function saveMap(kind) {
+  if (BROKEN[MFILE[kind]]) return;
+  let bad = false; const out = {};
+  for (const r of MAPS[kind]) { r.text = r.text.trim(); r._err = r.text ? '' : T('Escribe el texto.'); if (r._err) bad = true; out[r.key] = r.text; }
+  renderMap(kind);
+  if (bad) { toast(T('Revisa los campos marcados en rojo.'), true); return; }
+  const r = await saveWD(MFILE[kind], JSON.stringify(out, null, 2)); toast(T('Guardado') + ' (' + r.count + ')');
+}
+
+// ---------------------------------------------------------------- copies kept by the mod
+function fmtSize(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+async function loadBackups() {
+  backups = await api('/api/backups');
+  const kind = { editor:'Copia del editor', branch:'Rama archivada', trash:'Papelera' };
+  const why = { importar:'antes de importar', borrar_npc:'antes de borrar un personaje', restaurar:'antes de restaurar' };
+  const holds = b => b.kind === 'editor' ? TH('Toda la memoria') + ' · ' + (why[b.label] ? TH(why[b.label]) : esc(b.label))
+                   : b.kind === 'branch' ? esc(b.files) + ' ' + TH('archivo(s) de la partida') : esc(b.label);
+  $('bkTable').innerHTML = !backups.length ? `<tr><td class="hint">${TH('No hay copias todavía.')}</td></tr>`
+    : '<tr>' + ['Fecha', 'Tipo', 'Contiene', 'Tamaño', ''].map(h => `<th>${h ? TH(h) : ''}</th>`).join('') + '</tr>' +
+      backups.map((b, i) => `<tr><td>${esc(b.when)}</td><td>${TH(kind[b.kind] || b.kind)}</td><td>${holds(b)}</td><td>${esc(fmtSize(b.size))}</td><td>${b.can_restore ? `<button class="btn" data-click="restoreBackup" data-args="${i}">Restaurar</button>` : ''}</td></tr>`).join('');
+}
+async function restoreBackup(i) {
+  const b = backups[i]; if (!b) return;
+  if (!confirm(T('¿Restaurar esta copia? Antes se guarda una copia de lo que hay ahora.'))) return;
+  const r = await api('/api/backups/restore', { kind:b.kind, name:b.name });
+  npcId = null; $('npcForm').style.display = 'none';
+  await load(); toast(T('Restaurado. Lo que había queda en: ') + r.backup + '. ' + T('Guarda la partida en el juego para que el cambio quede en el guardado.'));
+}
+
+function renderFiles() {
+  const q = $('fileSearch').value.toLowerCase();
+  $('fileList').innerHTML = files.filter(f => !q || f.name.toLowerCase().includes(q))
+    .map(f => `<div class="${curFile && curFile.name === f.name ? 'on' : ''}" data-kind="${esc(f.kind)}" data-name="${esc(f.name)}">${esc(f.name)}<small>${f.kind === 'world' ? TH('datos del mundo') : TH('plantilla') + (f.edited ? TH(' · editada') : '')}</small></div>`).join('');
+}
+async function openFile(kind, name) {
+  const f = await api('/api/file?kind=' + encodeURIComponent(kind) + '&name=' + encodeURIComponent(name));
+  curFile = { kind, name, def: f.def }; renderFiles();
+  $('fileForm').style.display = 'block'; $('fileTitle').textContent = name;
+  $('fileText').value = kind === 'world' ? pretty(f.text) : f.text;
+  $('fileReset').style.display = kind === 'prompt' ? '' : 'none';
+  $('fileHint').textContent = kind === 'world'
+    ? T('Datos del mundo (JSON). Valen para todas las partidas. Al guardar se deja una copia .bak del anterior.') + ' ' + T('Si esta partida tiene su propia copia (pestaña Mundo), manda la copia.')
+    : T('Plantilla de lo que se le dice a la IA, solo para esta partida. Lo que va entre {llaves} lo rellena el mod: no lo borres ni lo traduzcas. Se aplica al momento.');
+}
+async function saveFile() {
+  if (!curFile) return;
+  if (curFile.kind === 'world') { try { JSON.parse($('fileText').value); } catch (e) { toast(T('JSON no válido: ') + e.message, true); return; } }
+  await api('/api/file/save', { kind:curFile.kind, name:curFile.name, text:$('fileText').value });
+  toast(T('Guardado')); files = await api('/api/files'); renderFiles();
+}
+async function resetFile() {
+  if (!curFile || !confirm(T('¿Volver al texto de fábrica? Se pierde lo que hayas cambiado.'))) return;
+  await api('/api/file/save', { kind:curFile.kind, name:curFile.name, text:'', reset:true });
+  await openFile(curFile.kind, curFile.name); files = await api('/api/files'); renderFiles(); toast(T('Restaurada'));
+}
+
+async function loadItems() {
+  const items = await api('/api/items');
+  $('itemList').innerHTML = items.map(i => `<div><span class="txt"><b>${esc(i.name)}</b>${i.from ? TH(' · de ') + esc(i.from) : ''} — ${esc(i.desc)}</span> <button class="btn danger" data-item="${esc(i.name)}">Quitar</button></div>`).join('') || '<div><small>No llevas ninguno.</small></div>';
+}
+async function addItem() {
+  await api('/api/item/add', { name:$('i_name').value, desc:$('i_desc').value, from:$('i_from').value });
+  $('i_name').value = ''; $('i_desc').value = ''; $('i_from').value = ''; loadItems(); toast(T('Objeto creado'));
+}
+async function delItem(name) { await api('/api/item/delete', { name }); loadItems(); }
+async function openDir(what) { await api('/api/open', { what }); toast(T('Carpeta abierta en el equipo del juego')); }
+
+async function loadCultures() { const c = cultures = await api('/api/cultures'); $('c_culture').innerHTML = c.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''); }
+async function createCompanion() {
+  const card = $('c_name').closest('.card');
+  const r = await api('/api/companion/create', { name:$('c_name').value, female:$('c_female').value === '1', age:parseInt($('c_age').value || '25'), culture:$('c_culture').value, backstory:$('c_backstory').value, personality:$('c_personality').value,
+    description:$('c_description').value, relation:parseInt($('c_relation').value || '0'), known:$('c_known').value, history:$('c_history').value, traits:famTraitValues(card, 'c_trait'), skills:famSkills($('c_skills').value) });
+  toast(r.name + T(' se une a tu partida')); for (const k of ['c_name', 'c_backstory', 'c_personality', 'c_description', 'c_known', 'c_history', 'c_skills']) $(k).value = ''; $('c_relation').value = '0';
+  await refreshState(); openNpc(r.id);
+}
+
+async function loadStorySecrets() {
+  const s = await api('/api/storysecrets');
+  const lvl = { low:T('fácil de sonsacar'), medium:T('solo a quien se fía'), high:T('solo con mucha confianza') };
+  $('storySecrets').innerHTML = s.map(x => `<div><span class="txt">${esc(x.text)}<small> ${TH('Trata de:')} ${esc((x.about || []).join(', ') || '—')} · ${TH('Lo saben:')} ${esc((x.known_by || []).join(', '))} · ${esc(lvl[x.access] || x.access)} · ${x.source === 'event' ? TH('nacido de un suceso') : TH('de origen')} · ${esc(x.days)} ${TH('día(s)')}</small></span> <button class="btn danger" data-id="${esc(x.id)}">Borrar</button></div>`).join('') || '<div><small>Todavía no hay ninguno: se van escribiendo con los días de juego.</small></div>';
+}
+async function delStorySecret(id) { await api('/api/storysecrets/delete', { id }); loadStorySecrets(); }
+
+async function loadAnnals() {
+  const a = await api('/api/annals');
+  const when = (d, y) => d < (y || 84) ? `${d} ${T('día(s)')}` : `${Math.floor(d / (y || 84))} ${T('año(s)')}`;
+  $('annals').innerHTML = a.map(x => `<div data-ann="${esc(x.id)}" style="display:block"><b>${esc(x.title)}</b><small> · ${esc(T('hace {0}').replace('{0}', when(x.days, x.year)))} · ${TH('Lo pueden saber:')} ${esc((x.who || []).join(', '))}${(x.about || []).length ? ' · ' + TH('Trata de:') + ' ' + esc(x.about.join(', ')) : ''}</small>
+    <textarea class="ann_text" rows="3" style="width:100%">${esc(x.text)}</textarea>
+    <div class="row"><small>${TH('Probabilidad de saberlo (%):')}</small> <input type="number" class="ann_chance" min="0" max="100" value="${esc(x.chance)}" style="width:80px"> <button class="btn main" data-act="save">${TH('Guardar')}</button><button class="btn danger" data-act="del">${TH('Borrar')}</button></div></div>`).join('')
+    || `<div><small>${TH('Todavía no hay ninguno: se escriben cuando pasa algo grande en el mundo.')}</small></div>`;
+}
+async function annalAct(el) {
+  const row = el.closest('[data-ann]'); if (!row) return;
+  const id = row.dataset.ann;
+  if (el.dataset.act === 'del') {
+    if (!confirm(T('¿Borrar esta entrada de los anales?'))) return;
+    await api('/api/annals/delete', { id });
+  } else {
+    await api('/api/annals/save', { id, text: row.querySelector('.ann_text').value, chance: parseInt(row.querySelector('.ann_chance').value || '0') });
+    toast(T('Guardado'));
+  }
+  loadAnnals();
+}
+
+// ---- family tree: rows linked to each other, to you and to people already in the world
+let famSeq = 0, famRelatives = [];
+function famTraits(prefix) {
+  const names = [['honor', T('Honor')], ['mercy', T('Piedad')], ['valor', T('Valor')], ['generosity', T('Generosidad')], ['calculating', T('Cálculo')]];
+  return names.map(([k, lab]) => `<div><label>${esc(lab)}</label><select data-trait="${k}" class="${prefix}">${[-2, -1, 0, 1, 2].map(v => `<option value="${v}"${v === 0 ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`).join('');
+}
+function famSkills(text) {
+  const o = {};
+  (text || '').split('\n').forEach(l => { const m = l.trim().match(/^([A-Za-z_ ]+?)\s*[:=]?\s*(\d+)$/); if (m) o[m[1].trim()] = parseInt(m[2]); });
+  return o;
+}
+function famTraitValues(root, prefix) { const o = {}; root.querySelectorAll('select.' + prefix).forEach(s => { const v = parseInt(s.value); if (v) o[s.getAttribute('data-trait')] = v; }); return o; }
+async function famAdd() {
+  if (!famRelatives.length) { try { famRelatives = await api('/api/family/relatives'); } catch { famRelatives = []; } }
+  const id = 'm' + (++famSeq);
+  const div = document.createElement('div');
+  div.className = 'card'; div.style.marginTop = '8px'; div.setAttribute('data-fam', id);
+  div.innerHTML = `
+    <div class="grid2">
+      <div><label>${esc(T('Nombre'))}</label><input class="f_name" data-input="famLinks"></div>
+      <div><label>${esc(T('Contigo'))}</label><select class="f_direct"><option value="">${esc(T('(ningún lazo directo)'))}</option><option value="father">${esc(T('Es tu padre'))}</option><option value="mother">${esc(T('Es tu madre'))}</option><option value="child">${esc(T('Es tu hijo o hija'))}</option><option value="sibling">${esc(T('Es tu hermano o hermana'))}</option><option value="spouse">${esc(T('Es tu cónyuge'))}</option></select></div>
+      <div><label>${esc(T('Sexo'))}</label><select class="f_female"><option value="0">${esc(T('Hombre'))}</option><option value="1">${esc(T('Mujer'))}</option></select></div>
+      <div><label>${esc(T('Edad'))}</label><input class="f_age" type="number" min="0" max="100" value="30"></div>
+      <div><label>${esc(T('Cultura'))}</label><select class="f_culture">${cultures.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></div>
+      <div><label>${esc(T('Padre'))}</label><select class="f_father f_link"></select></div>
+      <div><label>${esc(T('Madre'))}</label><select class="f_mother f_link"></select></div>
+      <div><label>${esc(T('Cónyuge'))}</label><select class="f_spouse f_link"></select></div>
+    </div>
+    <div class="row"><label><input type="checkbox" class="f_clan" checked> ${esc(T('En tu clan'))}</label> <label><input type="checkbox" class="f_party" checked> ${esc(T('En tu partida (los adultos)'))}</label></div>
+    <label>${esc(T('Descripción para la IA (opcional: la IA escribe su ficha a partir de esto)'))}</label><textarea class="f_desc"></textarea>
+    <label>${esc(T('Rasgos (de −2 a 2)'))}</label><div class="grid2">${famTraits('f_trait')}</div>
+    <label>${esc(T('Habilidades (una por línea: «Charm 80», «Leadership 60»…)'))}</label><textarea class="f_skills"></textarea>
+    <label>${esc(T('Lo que sabe de ti (opcional)'))}</label><textarea class="f_known"></textarea>
+    <label>${esc(T('Historia que compartís (opcional)'))}</label><textarea class="f_history"></textarea>
+    <div class="row"><button class="btn danger" data-click="famRemove" data-args="${id}">${esc(T('Quitar'))}</button></div>`;
+  $('famRows').appendChild(div);
+  famLinks();
+}
+function famRemove(id) { const el = document.querySelector(`[data-fam="${id}"]`); if (el) el.remove(); famLinks(); }
+function famLinks() {
+  const rows = [...document.querySelectorAll('[data-fam]')];
+  const others = rows.map(r => ({ id: r.getAttribute('data-fam'), name: r.querySelector('.f_name').value || r.getAttribute('data-fam') }));
+  rows.forEach(r => {
+    const me = r.getAttribute('data-fam');
+    r.querySelectorAll('.f_link').forEach(sel => {
+      const keep = sel.value;
+      const opts = [`<option value="">—</option>`, `<option value="player">${esc(T('Tú'))}</option>`]
+        .concat(famRelatives.map(x => `<option value="${esc(x.id)}">${esc(x.name)}${x.what ? ' (' + esc(x.what) + ')' : ''}</option>`))
+        .concat(others.filter(o => o.id !== me).map(o => `<option value="${esc(o.id)}">${esc(T('Nuevo:'))} ${esc(o.name)}</option>`));
+      sel.innerHTML = opts.join('');
+      sel.value = keep;
+    });
+  });
+}
+async function createFamily() {
+  const rows = [...document.querySelectorAll('[data-fam]')];
+  if (!rows.length) { toast(T('Añade al menos un familiar.'), true); return; }
+  const members = rows.map(r => ({
+    id: r.getAttribute('data-fam'), name: r.querySelector('.f_name').value, female: r.querySelector('.f_female').value === '1',
+    age: parseInt(r.querySelector('.f_age').value || '30'), culture: r.querySelector('.f_culture').value, direct: r.querySelector('.f_direct').value,
+    father: r.querySelector('.f_father').value, mother: r.querySelector('.f_mother').value, spouse: r.querySelector('.f_spouse').value,
+    in_clan: r.querySelector('.f_clan').checked, in_party: r.querySelector('.f_party').checked,
+    description: r.querySelector('.f_desc').value, known: r.querySelector('.f_known').value, history: r.querySelector('.f_history').value,
+    traits: famTraitValues(r, 'f_trait'), skills: famSkills(r.querySelector('.f_skills').value),
+  }));
+  const r = await api('/api/family/tree', { members });
+  toast(T('Tu familia crece: ') + r.names.join(', '));
+  $('famRows').innerHTML = ''; famSeq = 0; famRelatives = [];
+  await refreshState(); if (r.ids && r.ids.length) openNpc(r.ids[0]);
+}
+async function editFace() {
+  if (!npcId) return;
+  await api('/api/npc/face', { id: npcId });
+  toast(T('El editor de cara está abierto en el juego.'));
+}
+
+// ---- the AI writes parts of the world: generated here, applied to the editor, saved with the editor's own buttons
+const AI_TITLE = { desc:'IA: descripción del mundo', info:'IA: hechos públicos', secrets:'IA: secretos del mundo', traditions:'IA: costumbres de cada pueblo', religions:'IA: fe de cada pueblo' };
+let aiKind = null, aiTimer = null;
+function aiPanel() {
+  let pn = $('aiPanel');
+  if (pn) return pn;
+  pn = document.createElement('div');
+  pn.id = 'aiPanel'; pn.className = 'card'; pn.style.marginTop = '10px'; pn.style.borderColor = '#d9b25f';
+  pn.innerHTML = `<h2 id="aiTitle"></h2><p class="hint" id="aiHelp"></p>
+    <div id="aiModeBox"><label>${esc(T('Qué se envía a la IA'))}</label><select id="aiMode"><option value="1">${esc(T('La descripción del mundo y mi petición'))}</option><option value="0">${esc(T('Solo mi petición'))}</option></select></div>
+    <label>${esc(T('Tu petición'))}</label><textarea id="aiRequest" placeholder="${esc(T('Describe lo que debe escribir la IA…'))}"></textarea>
+    <div class="row"><button class="btn main" data-click="aiGenerate">${esc(T('Generar'))}</button> <span id="aiStatus" class="hint"></span></div>
+    <label>${esc(T('Lo que ha escrito la IA'))}</label><textarea id="aiResult" style="min-height:160px"></textarea>
+    <div class="row"><button class="btn" id="aiApply" data-click="aiApply" data-args="replace">${esc(T('Pasar al editor'))}</button><button class="btn" id="aiAppend" data-click="aiApply" data-args="append">${esc(T('Añadir a la lista'))}</button><button class="btn" id="aiReplace" data-click="aiApply" data-args="replace">${esc(T('Reemplazar todo'))}</button><button class="btn" data-click="aiCopy">${esc(T('Copiar'))}</button><button class="btn" data-click="aiClose">${esc(T('Cerrar'))}</button></div>`;
+  return pn;
+}
+function aiOpen(kind, el) {
+  aiKind = kind;
+  const pn = aiPanel(), card = el.closest('.card');
+  card.after(pn); pn.style.display = '';
+  $('aiTitle').textContent = T(AI_TITLE[kind]);
+  $('aiHelp').textContent = kind === 'desc'
+    ? T('La IA te ayuda a escribir la descripción del mundo. Cuenta el escenario, el tono y la historia que quieres; revisa el resultado y pásalo al editor. No se guarda nada hasta que pulses Guardar.')
+    : T('La IA te ayuda a escribir entradas para esta lista. Elige qué se le envía; revisa el resultado y añádelo o reemplaza la lista. Guarda cuando esté bien.');
+  $('aiModeBox').style.display = kind === 'desc' ? 'none' : '';
+  $('aiApply').style.display = kind === 'desc' ? '' : 'none';
+  $('aiAppend').style.display = $('aiReplace').style.display = kind === 'desc' ? 'none' : '';
+  $('aiResult').value = ''; $('aiStatus').textContent = '';
+}
+function aiClose() { const pn = $('aiPanel'); if (pn) pn.style.display = 'none'; clearInterval(aiTimer); }
+async function aiGenerate() {
+  const withWorld = aiKind === 'desc' || $('aiMode').value === '1';
+  const req = $('aiRequest').value.trim();
+  if (!req && !(aiKind === 'desc' && $('world').value.trim())) { toast(T('Escribe tu petición para este modo.'), true); return; }
+  await api('/api/world/ai', { kind:aiKind, request:req, with_world:withWorld, world:$('world').value });
+  $('aiStatus').textContent = T('Generando… puede tardar un minuto.');
+  clearInterval(aiTimer);
+  aiTimer = setInterval(async () => {
+    const st = await api('/api/world/ai/status');
+    if (st.busy) return;
+    clearInterval(aiTimer);
+    if (st.error) { $('aiStatus').textContent = T('La IA no ha podido: ') + st.error; return; }
+    $('aiStatus').textContent = '';
+    $('aiResult').value = st.result || '';
+  }, 1500);
+}
+function aiParse(text, wantArray) {
+  const a = text.indexOf(wantArray ? '[' : '{'), b = text.lastIndexOf(wantArray ? ']' : '}');
+  if (a < 0 || b <= a) throw new Error('JSON');
+  return JSON.parse(text.slice(a, b + 1));
+}
+function aiApply(how) {
+  const text = $('aiResult').value.trim();
+  if (!text) return;
+  try {
+    if (aiKind === 'desc') { $('world').value = text; toast(T('Pasado al editor: pulsa Guardar.')); return; }
+    if (aiKind === 'info' || aiKind === 'secrets') {
+      if (how === 'replace' && !confirm(T('¿Reemplazar todas las entradas por lo que ha escrito la IA?'))) return;
+      const items = aiParse(text, true).filter(x => x && x.text).map(x => ({ id:'', text:String(x.text), chance:Number.isInteger(+x.chance) ? +x.chance : 50, access:['low','medium','high'].includes(x.access) ? x.access : 'medium', who:Array.isArray(x.who) ? x.who.filter(w => /^(kingdom|culture):/.test(w)) : [], about:[] }));
+      K[aiKind] = how === 'replace' ? items : K[aiKind].concat(items);
+      renderK(aiKind);
+    } else {
+      const map = aiKind === 'religions' ? 'religion' : 'traditions';
+      if (how === 'replace' && !confirm(T('¿Reemplazar todas las entradas por lo que ha escrito la IA?'))) return;
+      const obj = aiParse(text, false), rows = how === 'replace' ? [] : MAPS[map].slice();
+      for (const [key, val] of Object.entries(obj)) { const at = rows.findIndex(r => r.key === key); if (at >= 0) rows[at].text = String(val); else rows.push({ key, text:String(val) }); }
+      MAPS[map] = rows; renderMap(map);
+    }
+    toast(T('Pasado al editor: pulsa Guardar.'));
+  } catch { toast(T('La respuesta de la IA no se puede leer como lista. Prueba otra vez.'), true); }
+}
+async function aiCopy() { try { await navigator.clipboard.writeText($('aiResult').value); toast(T('Copiado')); } catch { $('aiResult').select(); } }
+
+// ---- rulers' personalities, all at once
+async function loadRulers() {
+  try {
+    const r = await api('/api/rulers/missing');
+    $('rulersMissing').textContent = r.length ? T('Gobernantes sin personalidad de IA: ') + r.map(x => x.name + ' (' + x.kingdom + ')').join(', ') : T('Todos los gobernantes tienen ya su personalidad de IA.');
+    $('rulersBtn').disabled = !r.length;
+  } catch {}
+}
+let rulersTimer = null;
+async function rulersGenerate() {
+  const r = await api('/api/rulers/missing');
+  if (!r.length) { loadRulers(); return; }
+  if (!confirm(T('¿Enviar a la IA una petición por gobernante para escribir la personalidad de ') + r.length + T(' gobernantes? Puede tardar unos minutos.'))) return;
+  await api('/api/rulers/generate_all', {});
+  $('rulersBtn').disabled = true;
+  clearInterval(rulersTimer);
+  rulersTimer = setInterval(async () => {
+    const st = await api('/api/rulers/status');
+    if (st.busy) { $('rulersProgress').textContent = T('Generando ') + st.current + ' / ' + st.total + ': ' + st.name + '…'; return; }
+    clearInterval(rulersTimer);
+    $('rulersProgress').textContent = T('Hecho: ') + st.ok + T(' generadas, ') + st.fail + T(' fallidas.');
+    loadRulers();
+  }, 2000);
+}
+
+async function generateNpc() {
+  if (!npcId || !confirm(T('¿Generar la personalidad con IA? Pisa la ficha actual.'))) return;
+  const id = npcId;
+  await api('/api/npc/generate', { id, hint:$('f_hint').value });
+  $('genBtn').disabled = true; $('genBtn').textContent = T('Generando…');
+  const tick = async () => {
+    const g = await api('/api/npc/generating?id=' + encodeURIComponent(id));
+    if (g.busy) { setTimeout(tick, 1500); return; }
+    $('genBtn').disabled = false; $('genBtn').textContent = T('Generar personalidad');
+    if (g.error) toast(T('No se pudo generar: ') + g.error, true);
+    else { toast(T('Personalidad generada')); if (npcId === id) openNpc(id); await refreshState(); }
+  };
+  setTimeout(tick, 1500);
+}
+function pretty(s) { try { return JSON.stringify(JSON.parse(s), null, 2); } catch { return s; } }
+
+// Fills the kingdom and clan filters from the characters there are, keeping what was picked
+function npcFilters() {
+  const k = $('nf_kingdom').value, c = $('nf_clan').value;
+  const ks = new Set(state.npcs.map(n => n.kingdom)), clans = [...new Set(state.npcs.map(n => n.clan).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  $('nf_kingdom').innerHTML = `<option value="">${TH('Todos los reinos')}</option>` + state.kingdoms.filter(x => ks.has(x.id)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('') + `<option value="-">${TH('Sin reino')}</option>`;
+  $('nf_clan').innerHTML = `<option value="">${TH('Todos los clanes')}</option>` + clans.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('nf_kingdom').value = [...$('nf_kingdom').options].some(o => o.value === k) ? k : '';
+  $('nf_clan').value = clans.includes(c) ? c : '';
+}
+// Search and filters run on the list already in the page: no request per keystroke
+function renderNpcs() {
+  const q = $('npcSearch').value.trim().toLowerCase(), k = $('nf_kingdom').value, c = $('nf_clan').value, life = $('nf_life').value, talk = $('nf_talk').value;
+  const fav = $('nf_fav').checked, rom = $('nf_rom').checked, pri = $('nf_pri').checked;
+  const list = state.npcs.filter(n => (!q || n.name.toLowerCase().includes(q) || (n.clan || '').toLowerCase().includes(q))
+    && (!k || (k === '-' ? !n.kingdom : n.kingdom === k)) && (!c || n.clan === c)
+    && (!life || (life === '1') === !!n.alive) && (!talk || (talk === '1') === (n.talks > 0))
+    && (!fav || n.fav) && (!rom || n.romance > 0) && (!pri || n.prisoner));
+  list.sort((a, b) => ((b.fav ? 1 : 0) - (a.fav ? 1 : 0)) || a.name.localeCompare(b.name));
+  $('npcCount').textContent = list.length + ' / ' + state.npcs.length;
+  $('npcList').innerHTML = list.map(n => `<div class="${n.id === npcId ? 'on' : ''}" data-id="${esc(n.id)}"><span class="star${n.fav ? ' on' : ''}" title="Favorito">★</span>${esc(n.name)}<small>${n.clan ? esc(n.clan) + ' · ' : ''}${esc(n.talks)} ${TH('charla(s)')}${n.profile ? TH(' · personalidad') : ''}${n.romance > 0 ? TH(' · romance') : ''}${n.prisoner ? TH(' · prisionero') : ''}${n.alive ? '' : TH(' · muerto o fuera de la partida')}</small></div>`).join('') || '<div><small>Aún no hay nadie.</small></div>';
+}
+async function toggleFav(id) {
+  const n = state.npcs.find(x => x.id === id); if (!n) return;
+  n.fav = !n.fav; renderNpcs();
+  try { await api('/api/favorite', { id, on:n.fav }); } catch { n.fav = !n.fav; renderNpcs(); }
+}
+async function openNpc(id) {
+  npcId = id; renderNpcs();
+  const n = await api('/api/npc?id=' + encodeURIComponent(id));
+  $('npcForm').style.display = 'block';
+  $('npcTitle').textContent = n.name; $('npcInfo').textContent = n.info;
+  for (const k of PKEYS) $('f_' + k).value = n.profile[k] || '';
+  $('f_archetype').innerHTML = '<option value="">' + TH('(sin molde: se le asignará solo)') + '</option>' + (n.archetypes || []).map(a => `<option value="${esc(a.name)}" title="${esc(a.desc)}"${a.name === n.archetype ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+  $('f_archetype_text').textContent = n.archetype_text || '';
+  $('f_habit').innerHTML = '<option value="">' + TH('(al azar)') + '</option>' + (n.habits || []).map(h => `<option value="${esc(h.id)}"${h.id === n.habit ? ' selected' : ''}>${esc(h.name)}</option>`).join('');
+  $('f_tension').value = n.tension || 0; $('f_morality').value = n.morality || ''; $('f_profanity').value = n.profanity || ''; $('f_piety').value = n.piety || '';
+  $('f_counts').textContent = `${(n.turns || []).length} ${T('frases recientes')} · ${n.archived} ${T('archivadas')} · ${n.pages} ${T('página(s) en su libro')}` + (n.in_game ? '' : T(' · ya no está en la partida'));
+  $('genBtn').style.display = n.in_game ? '' : 'none';
+  $('f_summary').value = n.summary || ''; $('f_notes').value = (n.notes || []).join('\n'); $('f_custom').value = (n.custom || []).join('\n');
+  $('f_player_name').value = n.player_name || ''; $('f_mood').value = n.mood || '';
+  $('f_trust').value = n.trust || 0; $('f_romance').value = n.romance || 0;
+  $('turns').innerHTML = (n.turns || []).map(t => `<p><b>${esc(t.who)}:</b> ${esc(t.text)}</p>`).join('') || '<p><small>Sin frases guardadas.</small></p>';
+}
+async function saveNpc() {
+  const profile = {}; for (const k of PKEYS) profile[k] = $('f_' + k).value;
+  await api('/api/npc/save', { id:npcId, profile, summary:$('f_summary').value, notes:$('f_notes').value, custom:$('f_custom').value, player_name:$('f_player_name').value, mood:$('f_mood').value, trust:String($('f_trust').value), romance:String($('f_romance').value),
+    tension:String($('f_tension').value), archetype:$('f_archetype').value, habit:$('f_habit').value, morality:$('f_morality').value, profanity:$('f_profanity').value, piety:$('f_piety').value });
+  toast(T('Guardado. Recuerda guardar la partida en el juego.')); await refreshState();
+}
+async function clearHistory() { if (!confirm(T('¿Borrar sus frases y resumen?'))) return; await api('/api/npc/clearhistory', { id:npcId }); openNpc(npcId); toast(T('Historial borrado')); }
+async function deleteNpc() { if (!confirm(T('¿Borrar TODA su memoria?'))) return; await api('/api/npc/delete', { id:npcId }); npcId = null; $('npcForm').style.display = 'none'; await refreshState(); toast(T('Memoria borrada')); }
+let heroTimer;
+function searchHeroes() { clearTimeout(heroTimer); heroTimer = setTimeout(async () => {
+  const q = $('heroSearch').value.trim(); if (q.length < 2) { $('heroResults').innerHTML = ''; return; }
+  const hs = await api('/api/heroes?q=' + encodeURIComponent(q));
+  $('heroResults').innerHTML = hs.map(h => `<div data-id="${esc(h.id)}">${esc(h.name)}<small>${esc(h.clan)}</small></div>`).join('');
+}, 250); }
+
+function renderNews() {
+  $('newsList').innerHTML = state.news.map(n => `<div><span class="t">${n.days === 0 ? TH('hoy') : esc(n.days) + ' ' + TH('día(s)')} · imp ${esc(n.Importance)}</span><span class="txt">${esc(n.Text)}</span><button class="btn danger" data-id="${esc(n.Id)}">Borrar</button></div>`).join('') || '<p class="hint">No hay noticias todavía.</p>';
+}
+async function delNews(id) { await api('/api/news/delete', { id }); state = await api('/api/state'); renderNews(); }
+let evTimer;
+function searchEventHeroes() { clearTimeout(evTimer); evTimer = setTimeout(async () => {
+  const q = $('e_heroSearch').value.trim(); if (q.length < 2) { $('e_heroResults').innerHTML = ''; return; }
+  const hs = await api('/api/heroes?q=' + encodeURIComponent(q));
+  $('e_heroResults').innerHTML = hs.map(h => `<div data-id="${esc(h.id)}" data-name="${esc(h.name)}">${esc(h.name)}<small>${esc(h.clan)}</small></div>`).join('');
+}, 250); }
+function addEventHero(id, name) { if (!eventHeroes.find(h => h.id === id)) eventHeroes.push({ id, name }); $('e_heroes').innerHTML = eventHeroes.map(h => esc(h.name)).join(', '); }
+async function publishEvent() {
+  const kingdoms = [...$('e_kingdoms').querySelectorAll('input:checked')].map(i => i.value);
+  await api('/api/news/add', { type:$('e_type').value, importance:+$('e_imp').value, text:$('e_text').value, kingdoms, heroes:eventHeroes.map(h => h.id), player:$('e_player').checked });
+  $('e_text').value = ''; eventHeroes = []; $('e_heroes').innerHTML = ''; state = await api('/api/state'); renderNews(); toast(T('Evento publicado'));
+}
+
+async function exportData() {
+  const data = await api('/api/export');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type:'application/json' }));
+  a.download = `diplomacyai_${state.campaign}_${new Date().toISOString().slice(0,10)}.json`; a.click();
+}
+async function importData() {
+  const f = $('importFile').files[0]; if (!f) { toast(T('Elige un archivo'), true); return; }
+  if (!confirm(T('Esto SUSTITUYE toda la memoria actual de Diplomacy AI. ¿Seguro?'))) return;
+  const data = JSON.parse(await f.text()); const r = await api('/api/import', { data }); toast(T('Restaurado: ') + r.npcs + ' NPC'); load();
+}
+// Buttons and fields say what they do in data-click, data-input, data-change or data-toggle: a name from ACTIONS,
+// with its fixed arguments in data-args and, in data-pass, what of the element goes last (its value, whether it is
+// open, or the element). No handler is written into the markup.
+const ACTIONS = { aiApply, aiClose, aiCopy, aiGenerate, aiOpen, rulersGenerate, aRemove, aRole, aSet, addArch, addVoice, saveVoices, vRemove, vSet, addItem, addK, addMap, clearHistory, copyDefaults, createCompanion, createFamily, deleteNpc, editFace, famAdd, famLinks, famRemove, exportData, generateNpc, importData, kAbout, kDel, kRemove, kSearch, kSet, kWho, loadBackups, loadUsage, mRemove, mSet, openDir, publishEvent, renderFiles, renderNpcs, resetFile, resetWD, restoreBackup, saveArch, saveFile, saveK, saveMap, saveNpc, savePlayer, saveWorld, searchEventHeroes, searchHeroes };
+for (const type of ['click', 'input', 'change', 'toggle']) {
+  // toggle does not bubble, so everything is caught on the way down
+  document.addEventListener(type, e => {
+    const el = e.target && e.target.closest ? e.target.closest('[data-' + type + ']') : null;
+    if (!el) return;
+    const name = el.getAttribute('data-' + type);
+    if (!Object.prototype.hasOwnProperty.call(ACTIONS, name)) return;
+    const fixed = el.getAttribute('data-args');
+    const args = fixed ? fixed.split(',').map(a => /^\d+$/.test(a) ? Number(a) : a) : [];
+    const pass = el.getAttribute('data-pass');
+    if (pass === 'value') args.push(el.value); else if (pass === 'open') args.push(el.open); else if (pass === 'el') args.push(el);
+    ACTIONS[name](...args);
+  }, true);
+}
+load().catch(e => toast(T('No se pudo conectar con el juego: ') + e.message, true));
+</script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Healing herbs of the disease system. The ids are used by src\World\DiseasesExtra.cs and stored in saves: never rename them.
+     Not merchandise: no market stocks them, the hospitals sell them. The value is half the base price, so reselling never pays. -->
+<Items>
+	<Item
+		id="diplomacyai_herbs_common"
+		name="{=DAI_e7b1c6f6}Common healing herbs"
+		mesh="merchandise_flax"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="50"
+		weight="0.2"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_herbs_rare"
+		name="{=DAI_e7b1c6f7}Rare healing herbs"
+		mesh="merchandise_flax"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="150"
+		weight="0.2"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_herbs_valuable"
+		name="{=DAI_e7b1c6f8}Valuable healing herbs"
+		mesh="spice_sack"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="350"
+		weight="0.2"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_herbs_exceptional"
+		name="{=DAI_e7b1c6f9}Exceptional healing herbs"
+		mesh="spice_sack"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="750"
+		weight="0.2"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_herbs_legendary"
+		name="{=DAI_e7b1c6fa}Legendary healing herbs"
+		mesh="spice_sack"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1500"
+		weight="0.2"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<!-- Document slots (src\World\RpInventory.cs): each roleplay item a character hands over takes a free one and gets its
+	     name and contents at runtime. The ids are stored in saves: never rename or remove them. -->
+	<Item
+		id="diplomacyai_doc_01"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_02"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_03"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_04"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_05"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_06"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_07"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_08"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_09"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_10"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_11"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_12"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_13"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_14"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_15"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_16"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_17"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_18"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_19"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_20"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_21"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_22"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_23"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_24"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_25"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_26"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_27"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_28"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_29"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_30"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_31"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_32"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_33"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_34"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_35"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_36"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_37"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_38"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_39"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+	<Item
+		id="diplomacyai_doc_40"
+		name="{=DAI_e7b1de70}Document"
+		mesh="merchandise_leather_a"
+		item_category="unassigned"
+		is_merchandise="false"
+		value="1"
+		weight="0.1"
+		Type="Goods">
+		<Flags
+			Civilian="true" />
+	</Item>
+</Items>
